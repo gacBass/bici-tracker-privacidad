@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reto de Bici Tracker</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, Roboto, sans-serif;
+         background: linear-gradient(#1B4A21, #0C110B); color: #fff; display: flex; align-items: center; justify-content: center; }
+  main { max-width: 420px; padding: 32px 24px; }
+  .marca { color: #9BD595; font-weight: 700; letter-spacing: .25em; font-size: 13px; }
+  h1 { font-size: 30px; margin: 20px 0 6px; }
+  .sub { color: #B9C5B4; margin: 0 0 4px; }
+  a.boton { display: block; text-align: center; text-decoration: none; font-weight: 600; border-radius: 28px;
+            padding: 16px; margin-top: 14px; }
+  .principal { background: #9BD595; color: #0C110B; }
+  .secundario { border: 1px solid #9BD595; color: #9BD595; }
+  .nota { color: #B9C5B4; font-size: 14px; margin-top: 24px; line-height: 1.45; }
+  code { word-break: break-all; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">BICI TRACKER</div>
+  <h1 id="nombre">Reto de Bici Tracker</h1>
+  <p class="sub" id="detalle"></p>
+  <p class="sub" id="quien"></p>
+  <a class="boton principal" id="abrir" href="#">Abrir en la app</a>
+  <a class="boton secundario" href="https://play.google.com/store/apps/details?id=com.cazaubon.bicitracker">Instalar Bici Tracker</a>
+  <p class="nota">
+    Cada uno elige su meta y se comparan por porcentaje. Si ya tenés la app y no se abre, copiá el mensaje que te
+    pasaron y pegalo en <b>Tus retos → Sumarme</b>.
+  </p>
+</main>
+<script>
+  // El reto va después del "#": no viaja al servidor. Mismo formato que RetosPropios.codificar (v1).
+  var codigo = (location.hash || "").replace(/^#/, "");
+  var paquete = "com.cazaubon.bicitracker";
+  var play = "https://play.google.com/store/apps/details?id=" + paquete;
+  document.getElementById("abrir").href =
+    "intent://reto/" + codigo + "#Intent;scheme=bicitracker;package=" + paquete +
+    ";S.browser_fallback_url=" + encodeURIComponent(play) + ";end";
+  try {
+    var b64 = codigo.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+    var c = new TextDecoder().decode(bytes).split("\u001f");
+    if (c.length === 8 && c[0] === "1") {
+      var meta = { d: c[3] + " km en total", s: c[3] + " salidas", l: "Un paseo de " + c[3] + " km", e: c[3] + " m de subida" }[c[2]];
+      var fecha = function (s) { var p = s.split("-"); return +p[2] + "/" + +p[1]; };
+      document.getElementById("nombre").textContent = c[6];
+      document.getElementById("detalle").textContent = (meta || "") + " · del " + fecha(c[4]) + " al " + fecha(c[5]);
+      if (c[7]) document.getElementById("quien").textContent = c[7] + " te invita";
+    }
+  } catch (e) { /* link cortado: queda el texto genérico */ }
+</script>
+</body>
+</html>
